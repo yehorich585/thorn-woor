@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Thorn Wood</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0d0b18;
+  --bg2:      #120f20;
+  --bg3:      #1a1530;
+  --card:     #1e1838;
+  --card2:    #241d42;
+  --border:   #2e2650;
+  --border2:  #3d3468;
+  --gold:     #c9943a;
+  --gold2:    #e8b84b;
+  --gold3:    #ffd878;
+  --violet:   #6b3fa0;
+  --violet2:  #9b6dd4;
+  --violet3:  #c4a0f0;
+  --pink:     #d060c0;
+  --green:    #3a8a60;
+  --green2:   #55c085;
+  --red:      #a03040;
+  --red2:     #e05060;
+  --text:     #e8dff8;
+  --text2:    #9a8ec0;
+  --text3:    #5a5080;
+  --glow-v:   rgba(107,63,160,0.25);
+  --glow-g:   rgba(201,148,58,0.2);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Crimson Text', serif;
+  font-size: 17px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+
+/* ── ЗВЁЗДНЫЙ ФОН ── */
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%,   rgba(107,63,160,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 10% 30%,  rgba(201,148,58,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 90% 70%,  rgba(107,63,160,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 30% at 50% 100%, rgba(201,148,58,0.06) 0%, transparent 50%);
+  pointer-events:none;
+}
+
+/* Мерцающие звёзды */
+.stars {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  overflow:hidden;
+}
+.star {
+  position:absolute;
+  background:#fff;
+  border-radius:50%;
+  animation: twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes twinkle {
+  0%,100%{opacity:0.1; transform:scale(1)}
+  50%{opacity:0.8; transform:scale(1.4)}
+}
+
+/* ── ЭКРАНЫ ── */
+.screen { display:none; position:relative; z-index:1; padding-bottom:8px; }
+.screen.active { display:block; animation: fadeIn .35s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── ХЕДЕР ── */
+.header {
+  padding: 18px 18px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(18,15,32,0.95) 0%, rgba(18,15,32,0) 100%);
+  position:sticky; top:0; z-index:10;
+  backdrop-filter: blur(16px);
+}
+.header-title {
+  font-family:'Cinzel',serif; font-size:18px; font-weight:900;
+  letter-spacing:.12em;
+  background: linear-gradient(135deg, var(--gold3) 0%, var(--gold2) 40%, var(--violet3) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 12px rgba(232,184,75,.4));
+}
+.header-stats { display:flex; gap:10px; }
+.stat-pill {
+  display:flex; align-items:center; gap:5px;
+  background: rgba(30,24,56,0.9);
+  border: 1px solid var(--border2);
+  border-radius:20px; padding:5px 12px;
+  font-size:14px; font-weight:600;
+  backdrop-filter:blur(8px);
+}
+.stat-pill.hp  { border-color:rgba(160,48,64,.6); color:var(--red2); }
+.stat-pill.gld { border-color:rgba(201,148,58,.5); color:var(--gold2); }
+
+/* ── КАРТОЧКА ГЕРОЯ ── */
+.hero-card {
+  margin: 18px 14px 0;
+  background: linear-gradient(135deg, rgba(36,29,66,.9) 0%, rgba(26,21,48,.9) 100%);
+  border: 1px solid var(--border2);
+  border-radius: 20px; padding: 20px;
+  position:relative; overflow:hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.hero-card::before {
+  content:'✦';
+  position:absolute; top:-8px; right:16px;
+  font-size:48px; color:rgba(201,148,58,.08);
+  animation: rotateGlow 8s linear infinite;
+}
+@keyframes rotateGlow { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+
+.hero-avatar {
+  width:56px; height:56px;
+  background: linear-gradient(135deg, var(--violet), var(--violet2));
+  border-radius:16px; display:flex; align-items:center; justify-content:center;
+  font-size:28px; margin-bottom:12px;
+  box-shadow: 0 0 20px rgba(107,63,160,.5);
+  border: 1px solid rgba(155,109,212,.4);
+}
+.hero-name {
+  font-family:'Cinzel',serif; font-size:20px; font-weight:700;
+  letter-spacing:.06em; margin-bottom:2px;
+  background: linear-gradient(90deg, var(--text) 60%, var(--violet3));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.hero-class { color:var(--text2); font-style:italic; font-size:14px; margin-bottom:14px; }
+.hp-row { display:flex; align-items:center; gap:10px; }
+.hp-bar {
+  flex:1; height:7px; background:rgba(255,255,255,.05);
+  border-radius:4px; overflow:hidden;
+  border: 1px solid rgba(160,48,64,.3);
+}
+.hp-fill {
+  height:100%; border-radius:4px;
+  background: linear-gradient(90deg, var(--red), var(--red2), #ff8080);
+  transition: width .6s ease;
+  box-shadow: 0 0 10px rgba(224,80,96,.5);
+}
+.hp-text { color:var(--red2); font-size:13px; font-weight:600; min-width:58px; text-align:right; }
+
+/* ── SECTION TITLE ── */
+.sec-title {
+  font-family:'Cinzel',serif; font-size:11px; font-weight:600;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:var(--text3); padding:18px 18px 10px;
+  display:flex; align-items:center; gap:8px;
+}
+.sec-title::after {
+  content:''; flex:1; height:1px;
+  background:linear-gradient(90deg, var(--border), transparent);
+}
+
+/* ── СЕТКА ЛОКАЦИЙ ── */
+.loc-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; padding:0 14px;
+}
+.loc-btn {
+  background: linear-gradient(135deg, var(--card2) 0%, var(--card) 100%);
+  border: 1px solid var(--border);
+  border-radius:16px; padding:18px 14px 16px;
+  cursor:pointer; text-align:left;
+  transition: all .25s ease;
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column; gap:5px;
+}
+.loc-btn::before {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  opacity:0; transition:.25s;
+}
+.loc-btn:active { transform:scale(.96); }
+.loc-btn:active::before { opacity:1; }
+
+.loc-btn.tavern  { border-color:rgba(201,148,58,.35); }
+.loc-btn.tavern::before  { background:radial-gradient(at 0% 0%, rgba(201,148,58,.15), transparent 70%); }
+.loc-btn.forest  { border-color:rgba(58,138,96,.35); }
+.loc-btn.forest::before  { background:radial-gradient(at 0% 0%, rgba(85,192,133,.12), transparent 70%); }
+.loc-btn.games   { border-color:rgba(107,63,160,.4); }
+.loc-btn.games::before   { background:radial-gradient(at 0% 0%, rgba(155,109,212,.15), transparent 70%); }
+.loc-btn.bag     { border-color:rgba(90,130,200,.35); }
+.loc-btn.bag::before     { background:radial-gradient(at 0% 0%, rgba(120,160,240,.12), transparent 70%); }
+
+.loc-icon { font-size:28px; margin-bottom:2px; }
+.loc-name {
+  font-family:'Cinzel',serif; font-size:13px; font-weight:600;
+  letter-spacing:.04em;
+}
+.loc-desc { font-size:12px; color:var(--text2); line-height:1.3; }
+
+/* ── ЛЕНТА СОБЫТИЙ ── */
+.event-box {
+  margin:0 14px; padding:14px 16px;
+  background: linear-gradient(135deg, rgba(107,63,160,.1) 0%, var(--card) 100%);
+  border: 1px solid rgba(107,63,160,.3);
+  border-radius:14px;
+  font-style:italic; color:var(--text2); font-size:15px; line-height:1.6;
+  position:relative;
+}
+.event-box::before {
+  content:'✦';
+  position:absolute; left:14px; top:12px;
+  color:var(--violet2); font-size:10px;
+  animation: twinkle 2s ease-in-out infinite;
+}
+.event-box p { padding-left:16px; }
+
+/* ── НИЗ НАВИГАЦИЯ ── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  background: rgba(13,11,24,.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter:blur(20px);
+  display:flex; padding:6px 0 14px;
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center;
+  gap:3px; cursor:pointer; padding:6px 0;
+  transition:.2s; position:relative;
+}
+.nav-item::after {
+  content:''; position:absolute; bottom:-2px; left:50%; transform:translateX(-50%);
+  width:0; height:2px; border-radius:1px;
+  background: linear-gradient(90deg, var(--violet2), var(--gold2));
+  transition:.2s;
+}
+.nav-item.active::after { width:24px; }
+.nav-icon { font-size:20px; }
+.nav-label {
+  font-size:9px; color:var(--text3); letter-spacing:.08em;
+  font-family:'Cinzel',serif;
+}
+.nav-item.active .nav-label { color:var(--gold2); }
+.nav-item.active .nav-icon { filter:drop-shadow(0 0 8px rgba(232,184,75,.6)); }
+
+/* ════════ ТАВЕРНА ════════ */
+.loc-header {
+  padding:20px 18px 12px;
+  display:flex; align-items:flex-start; justify-content:space-between;
+}
+.loc-title-big { font-family:'Cinzel',serif; font-size:24px; font-weight:700; }
+.loc-sub { color:var(--text2); font-style:italic; font-size:14px; margin-top:3px; }
+.back-btn {
+  background: rgba(30,24,56,.8);
+  border: 1px solid var(--border2);
+  border-radius:10px; padding:8px 14px;
+  font-family:'Cinzel',serif; font-size:11px;
+  color:var(--text2); cursor:pointer;
+  transition:.2s; flex-shrink:0;
+  backdrop-filter:blur(8px);
+}
+.back-btn:active { transform:scale(.95); border-color:var(--gold); color:var(--gold2); }
+
+.shop-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; padding:0 14px;
+}
+.shop-card {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border: 1px solid var(--border);
+  border-radius:14px; padding:14px 12px;
+  cursor:pointer; transition:.2s; position:relative; overflow:hidden;
+}
+.shop-card:active { transform:scale(.97); border-color:var(--gold); }
+.shop-card .s-icon { font-size:26px; margin-bottom:7px; display:block; }
+.shop-card .s-name {
+  font-family:'Cinzel',serif; font-size:12px; font-weight:600;
+  margin-bottom:3px; color:var(--text);
+}
+.shop-card .s-desc { font-size:11px; color:var(--text2); margin-bottom:8px; line-height:1.4; }
+.shop-card .s-effect {
+  position:absolute; top:10px; right:10px;
+  font-size:10px; color:var(--green2); font-weight:700;
+}
+.price-tag {
+  display:inline-flex; align-items:center; gap:3px;
+  background: rgba(201,148,58,.12);
+  border: 1px solid rgba(201,148,58,.35);
+  border-radius:20px; padding:3px 9px;
+  font-size:12px; color:var(--gold2); font-weight:700;
+}
+
+/* ════════ ЛЕС / КВЕСТЫ ════════ */
+.quest-list { padding:0 14px; display:flex; flex-direction:column; gap:10px; }
+.quest-card {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border: 1px solid var(--border);
+  border-radius:14px; padding:16px;
+  cursor:pointer; transition:.2s; position:relative; overflow:hidden;
+}
+.quest-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px;
+}
+.quest-card.easy::before   { background:var(--green2); }
+.quest-card.medium::before { background:var(--gold2); }
+.quest-card.hard::before   { background:var(--red2); }
+.quest-card:active { transform:scale(.98); }
+.q-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:5px; }
+.q-name { font-family:'Cinzel',serif; font-size:14px; font-weight:600; }
+.q-reward { color:var(--gold2); font-size:12px; font-weight:700; display:flex; align-items:center; gap:3px; flex-shrink:0; }
+.q-desc { color:var(--text2); font-size:13px; line-height:1.5; margin-bottom:9px; }
+.q-tags { display:flex; gap:6px; flex-wrap:wrap; }
+.q-tag {
+  font-size:10px; padding:2px 8px; border-radius:10px;
+  font-family:'Cinzel',serif; letter-spacing:.04em;
+}
+.q-tag.easy   { background:rgba(58,138,96,.2); color:var(--green2); border:1px solid rgba(85,192,133,.3); }
+.q-tag.medium { background:rgba(201,148,58,.15); color:var(--gold2); border:1px solid rgba(201,148,58,.3); }
+.q-tag.hard   { background:rgba(160,48,64,.2); color:var(--red2); border:1px solid rgba(224,80,96,.3); }
+.q-tag.type   { background:rgba(107,63,160,.15); color:var(--violet3); border:1px solid rgba(155,109,212,.3); }
+
+/* ════════ КВЕСТ ДЕТАЛИ ════════ */
+.qd-wrap { padding:0 14px; }
+.qd-card {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border: 1px solid var(--border2);
+  border-radius:18px; padding:20px; margin-bottom:12px;
+}
+.qd-story {
+  font-style:italic; color:var(--text2); line-height:1.75;
+  font-size:15px; margin-bottom:16px;
+  border-left:2px solid var(--violet2); padding-left:14px;
+}
+.qd-meta { display:flex; gap:10px; margin-bottom:16px; }
+.qd-meta-item {
+  flex:1; background:rgba(255,255,255,.03); border:1px solid var(--border);
+  border-radius:10px; padding:10px; text-align:center;
+  font-size:13px;
+}
+.qd-meta-item span { display:block; font-size:10px; color:var(--text3); margin-bottom:3px; font-family:'Cinzel',serif; letter-spacing:.06em; }
+.choice-list { display:flex; flex-direction:column; gap:8px; }
+.choice-btn {
+  background: rgba(255,255,255,.03); border:1px solid var(--border);
+  border-radius:11px; padding:13px 14px;
+  text-align:left; cursor:pointer; transition:.2s;
+  font-size:14px; color:var(--text);
+  display:flex; align-items:center; gap:10px;
+}
+.choice-btn:active { background:rgba(107,63,160,.15); border-color:var(--violet2); }
+
+/* ════════ ИГРЫ ════════ */
+.game-card {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border: 1px solid var(--border);
+  border-radius:18px; padding:20px;
+  margin:0 14px 12px;
+  position:relative; overflow:hidden;
+}
+.game-card::after {
+  content:''; position:absolute;
+  top:-40px; right:-40px;
+  width:100px; height:100px;
+  background:radial-gradient(circle, rgba(107,63,160,.15) 0%, transparent 70%);
+  border-radius:50%;
+}
+.g-icon  { font-size:34px; margin-bottom:8px; display:block; }
+.g-name  { font-family:'Cinzel',serif; font-size:17px; font-weight:700; margin-bottom:5px; }
+.g-desc  { color:var(--text2); font-size:13px; line-height:1.5; margin-bottom:14px; }
+.g-meta  { display:flex; gap:10px; margin-bottom:14px; }
+.g-meta-item {
+  background:rgba(255,255,255,.03); border:1px solid var(--border);
+  border-radius:8px; padding:8px 12px; font-size:12px;
+}
+.g-meta-item span { color:var(--text3); display:block; font-size:10px; margin-bottom:2px; }
+
+/* Кости */
+.dice-row { display:flex; justify-content:center; gap:18px; margin:16px 0; }
+.die {
+  width:62px; height:62px;
+  background: linear-gradient(135deg, var(--bg3), var(--card));
+  border: 1px solid var(--border2);
+  border-radius:14px; display:flex; align-items:center; justify-content:center;
+  font-size:26px; transition:.3s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.5), 0 0 0 1px rgba(107,63,160,.15);
+}
+.die.roll { animation: dieRoll .5s ease; }
+@keyframes dieRoll {
+  0%{transform:rotate(0) scale(1)}
+  30%{transform:rotate(20deg) scale(1.12)}
+  60%{transform:rotate(-12deg) scale(.93)}
+  100%{transform:rotate(0) scale(1)}
+}
+
+/* Карты */
+.cards-row { display:flex; justify-content:center; gap:14px; margin:16px 0; }
+.p-card {
+  width:54px; height:76px;
+  border:1px solid var(--border2); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; transition:.3s;
+  box-shadow:0 6px 20px rgba(0,0,0,.6);
+}
+.p-card.back {
+  background: linear-gradient(135deg, var(--card2), var(--bg3));
+  font-size:0;
+}
+.p-card.back::after { content:'🂠'; font-size:18px; }
+.p-card.front { background: linear-gradient(135deg, #1d1638, #130e28); }
+.p-card.flip { animation: cardFlip .4s ease; }
+@keyframes cardFlip { 0%{transform:rotateY(90deg)} 100%{transform:rotateY(0)} }
+
+/* ════════ РЕЗУЛЬТАТ ════════ */
+.result-box {
+  margin:0 0 12px; padding:14px;
+  border-radius:12px; text-align:center;
+  font-family:'Cinzel',serif; font-size:14px; font-weight:600;
+  display:none;
+}
+.result-box.win  { background:rgba(58,138,96,.15); border:1px solid rgba(85,192,133,.4); color:var(--green2); }
+.result-box.lose { background:rgba(160,48,64,.15); border:1px solid rgba(224,80,96,.4); color:var(--red2); }
+.result-box.draw { background:rgba(201,148,58,.12); border:1px solid rgba(201,148,58,.35); color:var(--gold2); }
+
+/* ════════ КНОПКИ ════════ */
+.btn-gold {
+  width:100%; padding:15px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2), var(--gold3));
+  border:none; border-radius:13px;
+  font-family:'Cinzel',serif; font-size:14px; font-weight:700;
+  color:#1a0e00; letter-spacing:.06em;
+  cursor:pointer; transition:.2s;
+  box-shadow: 0 4px 20px rgba(201,148,58,.35), 0 0 0 1px rgba(255,220,120,.2);
+}
+.btn-gold:active { transform:scale(.97); }
+.btn-gold:disabled { opacity:.4; cursor:not-allowed; }
+
+.btn-violet {
+  width:100%; padding:14px;
+  background: linear-gradient(135deg, var(--violet), var(--violet2));
+  border:none; border-radius:13px;
+  font-family:'Cinzel',serif; font-size:14px; font-weight:700;
+  color:#fff; letter-spacing:.05em;
+  cursor:pointer; transition:.2s;
+  box-shadow: 0 4px 20px rgba(107,63,160,.4);
+}
+.btn-violet:active { transform:scale(.97); }
+
+.btn-ghost {
+  width:100%; padding:13px;
+  background:transparent; border:1px solid var(--border2);
+  border-radius:13px;
+  font-family:'Cinzel',serif; font-size:13px;
+  color:var(--text2); letter-spacing:.04em;
+  cursor:pointer; transition:.2s;
+}
+.btn-ghost:active { background:var(--card2); border-color:var(--violet2); color:var(--violet3); }
+
+/* ════════ ИНВЕНТАРЬ ════════ */
+.inv-stats-row {
+  margin:0 14px 14px;
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:8px;
+}
+.inv-stat {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border:1px solid var(--border); border-radius:12px;
+  padding:12px; text-align:center;
+}
+.inv-stat .iv { font-family:'Cinzel',serif; font-size:22px; font-weight:700; }
+.inv-stat .il { font-size:10px; color:var(--text3); letter-spacing:.06em; font-family:'Cinzel',serif; margin-top:2px; }
+.inv-stat.gold-s .iv { color:var(--gold2); }
+.inv-stat.hp-s   .iv { color:var(--red2); }
+.inv-stat.cnt-s  .iv { color:var(--violet3); }
+
+.inv-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; padding:0 14px;
+}
+.inv-item {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border:1px solid var(--border);
+  border-radius:13px; padding:14px;
+  display:flex; flex-direction:column; gap:3px;
+  position:relative; cursor:pointer; transition:.2s;
+}
+.inv-item:active { border-color:var(--violet2); }
+.inv-item.empty { opacity:.3; cursor:default; }
+.inv-item .ii-icon { font-size:24px; margin-bottom:4px; }
+.inv-item .ii-name { font-family:'Cinzel',serif; font-size:11px; font-weight:600; }
+.inv-item .ii-desc { font-size:11px; color:var(--text2); }
+.inv-qty {
+  position:absolute; top:9px; right:9px;
+  background:rgba(107,63,160,.25); border:1px solid rgba(155,109,212,.3);
+  border-radius:8px; padding:1px 7px; font-size:11px; font-weight:700; color:var(--violet3);
+}
+.inv-item.rare  { border-color:rgba(155,109,212,.4); }
+.inv-item.rare .ii-name { color:var(--violet3); }
+.inv-item.epic  { border-color:rgba(201,148,58,.4); }
+.inv-item.epic .ii-name { color:var(--gold2); }
+
+/* ════════ ПЕРСОНАЖ ════════ */
+.char-top {
+  padding:20px 18px 10px;
+  display:flex; align-items:center; gap:16px;
+}
+.char-avatar-big {
+  width:72px; height:72px;
+  background: linear-gradient(135deg, var(--violet), var(--violet2));
+  border-radius:20px; display:flex; align-items:center; justify-content:center;
+  font-size:36px;
+  box-shadow: 0 0 30px rgba(107,63,160,.5);
+  border:1px solid rgba(155,109,212,.4);
+  flex-shrink:0;
+}
+.char-info .char-name-big { font-family:'Cinzel',serif; font-size:22px; font-weight:700; }
+.char-info .char-class-sub { color:var(--text2); font-style:italic; font-size:14px; margin-top:2px; }
+
+.char-stats-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; padding:0 14px; margin-bottom:12px;
+}
+.cs-card {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border:1px solid var(--border); border-radius:13px;
+  padding:14px; text-align:center;
+}
+.cs-card .cs-icon { font-size:22px; margin-bottom:6px; }
+.cs-card .cs-val  { font-family:'Cinzel',serif; font-size:22px; font-weight:700; }
+.cs-card .cs-lbl  { font-size:10px; color:var(--text2); margin-top:2px; font-family:'Cinzel',serif; letter-spacing:.06em; }
+.cs-card.gold-c .cs-val { color:var(--gold2); }
+.cs-card.hp-c   .cs-val { color:var(--red2); }
+.cs-card.quest-c .cs-val { color:var(--green2); }
+.cs-card.game-c .cs-val  { color:var(--violet3); }
+
+.class-list { padding:0 14px; display:flex; flex-direction:column; gap:8px; }
+.class-row {
+  background: linear-gradient(135deg, var(--card2), var(--card));
+  border:1px solid var(--border);
+  border-radius:13px; padding:14px 16px;
+  cursor:pointer; transition:.2s;
+  display:flex; align-items:center; gap:14px;
+}
+.class-row:active { border-color:var(--violet2); }
+.class-row.sel {
+  border-color:var(--gold2);
+  background: linear-gradient(135deg, rgba(201,148,58,.1), var(--card));
+  box-shadow: 0 0 16px rgba(201,148,58,.15);
+}
+.class-row .cr-icon { font-size:28px; flex-shrink:0; }
+.class-row .cr-name { font-family:'Cinzel',serif; font-size:13px; font-weight:600; }
+.class-row .cr-desc { font-size:12px; color:var(--text2); margin-top:2px; }
+
+/* ── ТОСТ ── */
+.toast {
+  position:fixed; bottom:88px; left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background: rgba(30,24,56,.98);
+  border:1px solid var(--border2);
+  border-radius:14px; padding:11px 20px;
+  font-size:14px; white-space:nowrap;
+  opacity:0; transition:all .28s; z-index:999;
+  pointer-events:none; backdrop-filter:blur(16px);
+  font-family:'Cinzel',serif; letter-spacing:.04em;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.toast.win  { border-color:rgba(85,192,133,.5); color:var(--green2); }
+.toast.err  { border-color:rgba(224,80,96,.5); color:var(--red2); }
+.toast.info { border-color:rgba(201,148,58,.5); color:var(--gold2); }
+
+.divider { height:1px; background:var(--border); margin:12px 14px; }
+
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<!-- Звёзды -->
+<div class="stars" id="stars"></div>
+
+<!-- ══════════════════════════════
+     ГЛАВНАЯ
+══════════════════════════════ -->
+<div id="home" class="screen active">
+  <div class="header">
+    <div class="header-title">✦ THORN WOOD ✦</div>
+    <div class="header-stats">
+      <div class="stat-pill hp">❤️ <span id="hdr-hp">100</span></div>
+      <div class="stat-pill gld">🪙 <span id="hdr-gold">50</span></div>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="hero-avatar" id="hero-ava">🧙</div>
+    <div class="hero-name" id="hero-name">Странник</div>
+    <div class="hero-class" id="hero-class">Выбери путь в разделе Герой</div>
+    <div class="hp-row">
+      <div class="hp-bar"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div>
+      <span class="hp-text" id="hp-txt">100/100</span>
+    </div>
+  </div>
+
+  <div class="sec-title">Локации</div>
+  <div class="loc-grid">
+    <button class="loc-btn tavern" onclick="goto('tavern')">
+      <span class="loc-icon">🍺</span>
+      <span class="loc-name">Таверна</span>
+      <span class="loc-desc">Зелья, еда, ночлег</span>
+    </button>
+    <button class="loc-btn forest" onclick="goto('forest')">
+      <span class="loc-icon">🌲</span>
+      <span class="loc-name">Лес</span>
+      <span class="loc-desc">Квесты и тайны</span>
+    </button>
+    <button class="loc-btn games" onclick="goto('games')">
+      <span class="loc-icon">🎲</span>
+      <span class="loc-name">Игры</span>
+      <span class="loc-desc">Кости и карты</span>
+    </button>
+    <button class="loc-btn bag" onclick="goto('inventory')">
+      <span class="loc-icon">🎒</span>
+      <span class="loc-name">Инвентарь</span>
+      <span class="loc-desc">Предметы и вещи</span>
+    </button>
+  </div>
+
+  <div class="sec-title">Последнее событие</div>
+  <div class="event-box"><p id="last-event">Звёздный свет едва пробивается сквозь тернистые кроны. Лес Шипов ждёт тебя, странник...</p></div>
+</div>
+
+<!-- ══════════════════════════════
+     ТАВЕРНА
+══════════════════════════════ -->
+<div id="tavern" class="screen">
+  <div class="header">
+    <div class="header-title">🍺 Таверна</div>
+    <div class="stat-pill gld">🪙 <span class="dyn-gold">50</span></div>
+  </div>
+
+  <div class="loc-header">
+    <div>
+      <div class="loc-title-big">Ржавый Кабан</div>
+      <div class="loc-sub">Тепло, эль и тайные разговоры</div>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Назад</button>
+  </div>
+
+  <div class="event-box" style="margin:0 14px 14px; border-color:rgba(201,148,58,.3); background:linear-gradient(135deg,rgba(201,148,58,.06),var(--card))">
+    <p>Огонь потрескивает в камине. Трактирщик Борек кивает из-за стойки.</p>
+  </div>
+
+  <div class="sec-title">Еда и напитки</div>
+  <div class="shop-grid">
+    <div class="shop-card" onclick="buy('bread',5,10,true)">
+      <span class="s-icon">🍞</span>
+      <div class="s-name">Хлеб</div>
+      <div class="s-desc">Простая пища странника</div>
+      <div class="s-effect">+10 HP</div>
+      <span class="price-tag">🪙 5</span>
+    </div>
+    <div class="shop-card" onclick="buy('ale',3,0,false,'luck')">
+      <span class="s-icon">🍺</span>
+      <div class="s-name">Эль</div>
+      <div class="s-desc">Смелость в каждом глотке</div>
+      <div class="s-effect">+удача</div>
+      <span class="price-tag">🪙 3</span>
+    </div>
+    <div class="shop-card" onclick="buy('stew',12,25,true)">
+      <span class="s-icon">🥘</span>
+      <div class="s-name">Рагу</div>
+      <div class="s-desc">Сытное тушёное мясо</div>
+      <div class="s-effect">+25 HP</div>
+      <span class="price-tag">🪙 12</span>
+    </div>
+    <div class="shop-card" onclick="buy('room',20,100,true)">
+      <span class="s-icon">🛏️</span>
+      <div class="s-name">Ночлег</div>
+      <div class="s-desc">Полный отдых до утра</div>
+      <div class="s-effect">Полное HP</div>
+      <span class="price-tag">🪙 20</span>
+    </div>
+  </div>
+
+  <div class="sec-title">Зелья</div>
+  <div class="shop-grid">
+    <div class="shop-card" onclick="buy('potion_s',15,30,true,null,true)">
+      <span class="s-icon">🧪</span>
+      <div class="s-name">Малое зелье</div>
+      <div class="s-desc">Быстро исцеляет раны</div>
+      <div class="s-effect">+30 HP</div>
+      <span class="price-tag">🪙 15</span>
+    </div>
+    <div class="shop-card" onclick="buy('potion_l',35,60,true,null,true,'rare')">
+      <span class="s-icon">⚗️</span>
+      <div class="s-name">Большое зелье</div>
+      <div class="s-desc">Мощное исцеление</div>
+      <div class="s-effect">+60 HP</div>
+      <span class="price-tag">🪙 35</span>
+    </div>
+    <div class="shop-card" onclick="buy('antidote',25,0,true,null,true)">
+      <span class="s-icon">💚</span>
+      <div class="s-name">Противоядие</div>
+      <div class="s-desc">Нейтрализует проклятья</div>
+      <div class="s-effect">-яд/проклятье</div>
+      <span class="price-tag">🪙 25</span>
+    </div>
+    <div class="shop-card" onclick="buy('luck_p',40,0,true,null,true,'epic')">
+      <span class="s-icon">🍀</span>
+      <div class="s-name">Зелье удачи</div>
+      <div class="s-desc">Следующий бросок — победный</div>
+      <div class="s-effect">+удача x2</div>
+      <span class="price-tag">🪙 40</span>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══════════════════════════════
+     ЛЕС
+══════════════════════════════ -->
+<div id="forest" class="screen">
+  <div class="header">
+    <div class="header-title">🌲 Лес</div>
+    <div class="stat-pill hp">❤️ <span class="dyn-hp">100</span></div>
+  </div>
+  <div class="loc-header">
+    <div>
+      <div class="loc-title-big">Тернистая чаща</div>
+      <div class="loc-sub">Древние тропы и тёмные тайны</div>
+    </div>
+    <button class="back-btn" onclick="goto('home')">← Назад</button>
+  </div>
+  <div class="event-box" style="margin:0 14px 14px; border-color:rgba(58,138,96,.3); background:linear-gradient(135deg,rgba(58,138,96,.07),var(--card))">
+    <p>Корни тянутся из земли как скрюченные пальцы. Кто-то наблюдает из темноты...</p>
+  </div>
+
+  <div class="sec-title">Доступные квесты</div>
+  <div class="quest-list">
+    <div class="quest-card easy"   onclick="openQ(0)">
+      <div class="q-top"><div class="q-name">🕯️ Пропавший торговец</div><div class="q-reward">🪙 50</div></div>
+      <div class="q-desc">Купец не вернулся уже три дня. Его след ведёт в чащу.</div>
+      <div class="q-tags"><span class="q-tag easy">Лёгкий</span><span class="q-tag type">Поиск</span></div>
+    </div>
+    <div class="quest-card medium" onclick="openQ(1)">
+      <div class="q-top"><div class="q-name">🐺 Ночные вопли</div><div class="q-reward">🪙 75 + 🏺</div></div>
+      <div class="q-desc">Жуткий вой каждую ночь не даёт деревне спать.</div>
+      <div class="q-tags"><span class="q-tag medium">Средний</span><span class="q-tag type">Охота</span></div>
+    </div>
+    <div class="quest-card hard"   onclick="openQ(2)">
+      <div class="q-top"><div class="q-name">💀 Проклятый алтарь</div><div class="q-reward">🪙 150 + ⚗️</div></div>
+      <div class="q-desc">Те, кто нашли алтарь в глубине леса — не вернулись.</div>
+      <div class="q-tags"><span class="q-tag hard">Опасный</span><span class="q-tag type">Тайна</span></div>
+    </div>
+    <div class="quest-card medium" onclick="openQ(3)">
+      <div class="q-top"><div class="q-name">🍄 Отравленный ручей</div><div class="q-reward">🪙 60 + 💚</div></div>
+      <div class="q-desc">Вода в деревне почернела. Скот болеет, дети кашляют.</div>
+      <div class="q-tags"><span class="q-tag medium">Средний</span><span class="q-tag type">Расследование</span></div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══════════════════════════════
+     ДЕТАЛИ КВЕСТА
+══════════════════════════════ -->
+<div id="qdetail" class="screen">
+  <div class="header">
+    <div class="header-title" id="qd-title">Квест</div>
+    <button class="back-btn" onclick="goto('forest')">← Назад</button>
+  </div>
+  <div style="height:16px"></div>
+  <div class="qd-wrap">
+    <div class="qd-card">
+      <div class="qd-story" id="qd-story"></div>
+      <div class="qd-meta">
+        <div class="qd-meta-item"><span>Награда</span><strong id="qd-rew" style="color:var(--gold2)"></strong></div>
+        <div class="qd-meta-item"><span>Сложность</span><strong id="qd-diff"></strong></div>
+      </div>
+      <div class="sec-title" style="padding:0 0 10px">Твой выбор</div>
+      <div class="choice-list" id="qd-choices"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ИГРЫ
+══════════════════════════════ -->
+<div id="games" class="screen">
+  <div class="header">
+    <div class="header-title">🎲 Игры</div>
+    <div class="stat-pill gld">🪙 <span class="dyn-gold">50</span></div>
+  </div>
+  <div class="loc-header">
+    <div><div class="loc-title-big">Игровая комната</div><div class="loc-sub">Удача — переменчивая богиня</div></div>
+    <button class="back-btn" onclick="goto('home')">← Назад</button>
+  </div>
+
+  <!-- Кости -->
+  <div class="game-card">
+    <span class="g-icon">🎲</span>
+    <div class="g-name">Кости Судьбы</div>
+    <div class="g-desc">Брось два кубика. Сумма больше 7 — выигрываешь вдвое. Меньше — теряешь ставку.</div>
+    <div class="g-meta">
+      <div class="g-meta-item"><span>Ставка</span><strong style="color:var(--gold2)">🪙 5</strong></div>
+      <div class="g-meta-item"><span>Выигрыш</span><strong style="color:var(--green2)">🪙 10</strong></div>
+      <div class="g-meta-item"><span>Порог</span><strong>Сумма > 7</strong></div>
+    </div>
+    <div class="dice-row">
+      <div class="die" id="die1">⚀</div>
+      <div class="die" id="die2">⚀</div>
+    </div>
+    <div class="result-box" id="res-dice"></div>
+    <button class="btn-gold" onclick="rollDice()" id="btn-dice">🎲 Бросить кости (🪙5)</button>
+  </div>
+
+  <!-- Карты -->
+  <div class="game-card">
+    <span class="g-icon">🃏</span>
+    <div class="g-name">Высокая карта</div>
+    <div class="g-desc">Тяни карту. Твоя выше карты Борека — забираешь его золото. Туз бьёт всех.</div>
+    <div class="g-meta">
+      <div class="g-meta-item"><span>Ставка</span><strong style="color:var(--gold2)">🪙 8</strong></div>
+      <div class="g-meta-item"><span>Выигрыш</span><strong style="color:var(--green2)">🪙 16</strong></div>
+      <div class="g-meta-item"><span>Правило</span><strong>Твоя > Его</strong></div>
+    </div>
+    <div class="cards-row">
+      <div style="text-align:center">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-family:'Cinzel',serif">Ты</div>
+        <div class="p-card back" id="card-p"></div>
+      </div>
+      <div style="display:flex;align-items:center;color:var(--text3);font-family:'Cinzel',serif;font-size:12px">VS</div>
+      <div style="text-align:center">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:5px;font-family:'Cinzel',serif">Борек</div>
+        <div class="p-card back" id="card-d"></div>
+      </div>
+    </div>
+    <div class="result-box" id="res-card"></div>
+    <button class="btn-gold" onclick="playCard()" id="btn-card">🃏 Тянуть карты (🪙8)</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ИНВЕНТАРЬ
+══════════════════════════════ -->
+<div id="inventory" class="screen">
+  <div class="header">
+    <div class="header-title">🎒 Инвентарь</div>
+    <div class="stat-pill gld">🪙 <span class="dyn-gold">50</span></div>
+  </div>
+  <div class="loc-header">
+    <div><div class="loc-title-big">Твои вещи</div><div class="loc-sub">Нажми на предмет чтобы использовать</div></div>
+    <button class="back-btn" onclick="goto('home')">← Назад</button>
+  </div>
+
+  <div class="inv-stats-row">
+    <div class="inv-stat gold-s"><div class="iv dyn-gold">50</div><div class="il">Золото</div></div>
+    <div class="inv-stat hp-s">  <div class="iv dyn-hp">100</div><div class="il">Здоровье</div></div>
+    <div class="inv-stat cnt-s"> <div class="iv" id="inv-cnt">0</div><div class="il">Предметы</div></div>
+  </div>
+
+  <div class="sec-title">Предметы</div>
+  <div class="inv-grid" id="inv-grid"></div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ══════════════════════════════
+     ПЕРСОНАЖ
+══════════════════════════════ -->
+<div id="character" class="screen">
+  <div class="header">
+    <div class="header-title">⚔️ Герой</div>
+    <button class="back-btn" onclick="goto('home')">← Назад</button>
+  </div>
+
+  <div class="char-top">
+    <div class="char-avatar-big" id="char-ava">🧙</div>
+    <div class="char-info">
+      <div class="char-name-big" id="char-name">Странник</div>
+      <div class="char-class-sub" id="char-cls">Нет класса</div>
+    </div>
+  </div>
+
+  <div class="char-stats-grid">
+    <div class="cs-card hp-c">   <div class="cs-icon">❤️</div><div class="cs-val dyn-hp">100</div><div class="cs-lbl">Здоровье</div></div>
+    <div class="cs-card gold-c"> <div class="cs-icon">🪙</div><div class="cs-val dyn-gold">50</div><div class="cs-lbl">Золото</div></div>
+    <div class="cs-card quest-c"><div class="cs-icon">📜</div><div class="cs-val" id="stat-q">0</div><div class="cs-lbl">Квестов</div></div>
+    <div class="cs-card game-c"> <div class="cs-icon">🎲</div><div class="cs-val" id="stat-g">0</div><div class="cs-lbl">Игр сыграно</div></div>
+  </div>
+
+  <div class="sec-title">Выбери путь</div>
+  <div class="class-list">
+    <div class="class-row" onclick="chooseClass(0,'🗡️','Охотник')">
+      <span class="cr-icon">🗡️</span>
+      <div><div class="cr-name">Охотник</div><div class="cr-desc">Следопыт лесных троп. Меткий и быстрый.</div></div>
+    </div>
+    <div class="class-row" onclick="chooseClass(1,'🔮','Ведьмак')">
+      <span class="cr-icon">🔮</span>
+      <div><div class="cr-name">Ведьмак</div><div class="cr-desc">Магия леса течёт в венах. Духи слушают.</div></div>
+    </div>
+    <div class="class-row" onclick="chooseClass(2,'🛡️','Страж')">
+      <span class="cr-icon">🛡️</span>
+      <div><div class="cr-name">Страж</div><div class="cr-desc">Последний рубеж между тьмой и деревней.</div></div>
+    </div>
+    <div class="class-row" onclick="chooseClass(3,'🐺','Оборотень')">
+      <span class="cr-icon">🐺</span>
+      <div><div class="cr-name">Оборотень</div><div class="cr-desc">Дитя двух миров. В полнолуние — мощь.</div></div>
+    </div>
+    <div class="class-row" onclick="chooseClass(4,'📜','Хронист')">
+      <span class="cr-icon">📜</span>
+      <div><div class="cr-name">Хронист</div><div class="cr-desc">Знание — оружие. Каждая история — сила.</div></div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" id="nav-home"      onclick="goto('home')">     <span class="nav-icon">🏠</span><span class="nav-label">Главная</span></div>
+  <div class="nav-item"        id="nav-forest"    onclick="goto('forest')">   <span class="nav-icon">🌲</span><span class="nav-label">Лес</span></div>
+  <div class="nav-item"        id="nav-games"     onclick="goto('games')">    <span class="nav-icon">🎲</span><span class="nav-label">Игры</span></div>
+  <div class="nav-item"        id="nav-inventory" onclick="goto('inventory')"><span class="nav-icon">🎒</span><span class="nav-label">Вещи</span></div>
+  <div class="nav-item"        id="nav-character" onclick="goto('character')"><span class="nav-icon">⚔️</span><span class="nav-label">Герой</span></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ ЗВЁЗДЫ ══
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const sz = Math.random()*2+1;
+    s.style.cssText=`
+      width:${sz}px; height:${sz}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${2+Math.random()*4}s;
+      --delay:${Math.random()*4}s;
+    `;
+    c.appendChild(s);
+  }
+})();
+
+// ══ СОСТОЯНИЕ ══
+const G = {
+  name:'Странник', cls:null, icon:'🧙',
+  hp:100, maxHp:100, gold:50,
+  items:[], quests:0, games:0, luck:false
+};
+
+const QUESTS = [
+  {title:'🕯️ Пропавший торговец', rew:50, rewTxt:'🪙 50', diff:'Лёгкий',
+   story:'Купец Эдвар ушёл три дня назад и пропал. Его жена в слезах. Последний раз его видели у старого дуба на опушке.',
+   choices:[
+     {i:'👣',t:'Идти по следам в чащу',r:'good'},
+     {i:'🗣️',t:'Расспросить местных жителей',r:'good'},
+     {i:'🏕️',t:'Разбить лагерь и ждать',r:'bad'}]},
+  {title:'🐺 Ночные вопли', rew:75, rewTxt:'🪙 75 + 🏺', diff:'Средний',
+   story:'Каждую ночь из леса раздаётся жуткий вой. Деревенские не спят уже неделю. Старейшина обещает щедрую награду.',
+   choices:[
+     {i:'🌙',t:'Ждать ночи и идти на звук',r:'good'},
+     {i:'🪤',t:'Расставить ловушки на опушке',r:'good'},
+     {i:'🏃',t:'Сбежать — слишком опасно',r:'bad'}]},
+  {title:'💀 Проклятый алтарь', rew:150, rewTxt:'🪙 150 + ⚗️', diff:'Опасный',
+   story:'Дровосеки нашли древний алтарь в глубине чащи. Двое подошедших пропали. Маг из столицы платит за информацию.',
+   choices:[
+     {i:'🔍',t:'Осторожно исследовать алтарь',r:'mixed'},
+     {i:'📖',t:'Найти упоминания в старых книгах',r:'good'},
+     {i:'💥',t:'Разрушить алтарь своими руками',r:'bad'}]},
+  {title:'🍄 Отравленный ручей', rew:60, rewTxt:'🪙 60 + 💚', diff:'Средний',
+   story:'Вода в ручье почернела. Знахарка говорит — это яд, не болезнь. Источник — выше по течению в лесу.',
+   choices:[
+     {i:'🌊',t:'Идти вверх по ручью к истоку',r:'good'},
+     {i:'🌿',t:'Найти травника-мага в чаще',r:'good'},
+     {i:'⚗️',t:'Попробовать воду на вкус',r:'bad'}]},
+];
+
+const ITEMS_META = {
+  bread:    {n:'Хлеб',       ic:'🍞', d:'+10 HP',        r:'common'},
+  stew:     {n:'Рагу',       ic:'🥘', d:'+25 HP',        r:'common'},
+  room:     {n:'Ночлег',     ic:'🛏️', d:'Полное HP',     r:'common'},
+  potion_s: {n:'Малое зелье',ic:'🧪', d:'+30 HP',        r:'common'},
+  potion_l: {n:'Большое зелье',ic:'⚗️',d:'+60 HP',       r:'rare'},
+  antidote: {n:'Противоядие',ic:'💚', d:'-яд/проклятье', r:'common'},
+  luck_p:   {n:'Зелье удачи',ic:'🍀', d:'Удача x2',      r:'epic'},
+};
+
+// ══ НАВ ══
+function goto(scr) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(scr).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const map={home:'nav-home',forest:'nav-forest',games:'nav-games',inventory:'nav-inventory',character:'nav-character'};
+  if(map[scr]) document.getElementById(map[scr]).classList.add('active');
+  ui();
+  if(scr==='inventory') renderInv();
+}
+
+// ══ UI ══
+function ui(){
+  document.querySelectorAll('.dyn-hp').forEach(e=>e.textContent=G.hp);
+  document.querySelectorAll('.dyn-gold').forEach(e=>e.textContent=G.gold);
+  document.getElementById('hdr-hp').textContent=G.hp;
+  document.getElementById('hdr-gold').textContent=G.gold;
+
+  const pct=Math.max(0,G.hp/G.maxHp*100);
+  document.getElementById('hp-fill').style.width=pct+'%';
+  document.getElementById('hp-txt').textContent=G.hp+'/'+G.maxHp;
+
+  document.getElementById('hero-name').textContent=G.name;
+  document.getElementById('hero-class').textContent=G.cls||'Выбери путь в разделе Герой';
+  document.getElementById('hero-ava').textContent=G.icon;
+
+  document.getElementById('char-name').textContent=G.name;
+  document.getElementById('char-cls').textContent=G.cls||'Нет класса';
+  document.getElementById('char-ava').textContent=G.icon;
+  document.getElementById('stat-q').textContent=G.quests;
+  document.getElementById('stat-g').textContent=G.games;
+  document.getElementById('inv-cnt').textContent=G.items.length;
+}
+
+// ══ ТОСТ ══
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ══ ПОКУПКА ══
+function buy(id, cost, hp, imm, effect=null, inv=false, rarity='common'){
+  if(G.gold<cost){toast('❌ Не хватает золота','err');return;}
+  G.gold-=cost;
+  const m=ITEMS_META[id];
+  if(hp>0){
+    if(id==='room') G.hp=G.maxHp;
+    else G.hp=Math.min(G.maxHp,G.hp+hp);
+    toast(`${m?.ic||'✨'} +${id==='room'?'100':hp} HP восстановлено!`,'win');
+  } else if(effect==='luck'||id==='ale'){
+    G.luck=true; toast('🍀 Удача активирована!','info');
+  } else {
+    toast(`${m?.ic||'🛍️'} Куплено: ${m?.n||id}`,'info');
+  }
+  if(inv && m){
+    const ex=G.items.find(i=>i.id===id);
+    if(ex) ex.qty++;
+    else G.items.push({id,n:m.n,ic:m.ic,d:m.d,r:rarity||m.r,qty:1});
+  }
+  setEvent(`Ты купил ${m?.ic||''} ${m?.n||id} в таверне.`);
+  ui();
+}
+
+// ══ КВЕСТ ══
+let AQ=null;
+function openQ(i){
+  AQ=i; const q=QUESTS[i];
+  document.getElementById('qd-title').textContent=q.title;
+  document.getElementById('qd-story').textContent=q.story;
+  document.getElementById('qd-rew').textContent=q.rewTxt;
+  document.getElementById('qd-diff').textContent=q.diff;
+  const ch=document.getElementById('qd-choices');
+  ch.innerHTML='';
+  q.choices.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='choice-btn';
+    b.innerHTML=`<span style="font-size:20px">${c.i}</span>${c.t}`;
+    b.onclick=()=>resolveQ(i,c.r);
+    ch.appendChild(b);
+  });
+  goto('qdetail');
+}
+function resolveQ(i,outcome){
+  const q=QUESTS[i]; G.quests++;
+  if(outcome==='good'){
+    G.gold+=q.rew; toast(`✅ Квест выполнен! +🪙${q.rew}`,'win');
+    setEvent(`Квест «${q.title}» завершён. Получено 🪙${q.rew}.`);
+  } else if(outcome==='mixed'){
+    const h=Math.floor(q.rew/2); G.gold+=h; G.hp=Math.max(1,G.hp-20);
+    toast(`⚠️ Частичный успех +🪙${h}, -20HP`,'info');
+    setEvent(`Квест «${q.title}» — частичный успех. +🪙${h}, потерял 20HP.`);
+  } else {
+    G.hp=Math.max(1,G.hp-30); toast('💀 Провал! -30HP','err');
+    setEvent(`Квест «${q.title}» провален. Получил 30 урона.`);
+  }
+  ui(); setTimeout(()=>goto('forest'),700);
+}
+
+// ══ КОСТИ ══
+const FACES=['⚀','⚁','⚂','⚃','⚄','⚅'];
+function rollDice(){
+  if(G.gold<5){toast('❌ Нужно 🪙5','err');return;}
+  G.gold-=5;
+  const btn=document.getElementById('btn-dice');
+  btn.disabled=true;
+  const d1=document.getElementById('die1'),d2=document.getElementById('die2');
+  const res=document.getElementById('res-dice');
+  res.style.display='none';
+  d1.classList.add('roll'); d2.classList.add('roll');
+  let t=0;
+  const iv=setInterval(()=>{
+    d1.textContent=FACES[~~(Math.random()*6)];
+    d2.textContent=FACES[~~(Math.random()*6)];
+    if(++t>10){
+      clearInterval(iv);
+      const v1=~~(Math.random()*6)+1, v2=~~(Math.random()*6)+1;
+      d1.textContent=FACES[v1-1]; d2.textContent=FACES[v2-1];
+      d1.classList.remove('roll'); d2.classList.remove('roll');
+      const sum=v1+v2;
+      const win=G.luck?sum>=6:sum>7; G.luck=false; G.games++;
+      if(win){
+        G.gold+=10; res.className='result-box win';
+        res.textContent=`🏆 Сумма ${sum}! Ты выиграл +🪙10!`;
+        toast('+🪙10 победа!','win');
+        setEvent(`Кости: ${v1}+${v2}=${sum}. Победа! +🪙10.`);
+      } else {
+        res.className='result-box lose';
+        res.textContent=`💀 Сумма ${sum}. Ты проиграл 🪙5.`;
+        toast('-🪙5 проигрыш','err');
+        setEvent(`Кости: ${v1}+${v2}=${sum}. Проигрыш.`);
+      }
+      res.style.display='block'; btn.disabled=false; ui();
+    }
+  }, 80);
+}
+
+// ══ КАРТЫ ══
+const CVALS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const CSUITS=['♠','♥','♦','♣'];
+function drawC(){return{v:~~(Math.random()*13),s:CSUITS[~~(Math.random()*4)]};}
+function cStr(c){return CVALS[c.v]+c.s;}
+
+function playCard(){
+  if(G.gold<8){toast('❌ Нужно 🪙8','err');return;}
+  G.gold-=8;
+  const btn=document.getElementById('btn-card');
+  btn.disabled=true;
+  const cp=document.getElementById('card-p'), cd=document.getElementById('card-d');
+  const res=document.getElementById('res-card');
+  cp.className='p-card back'; cd.className='p-card back';
+  cp.textContent=''; cd.textContent=''; res.style.display='none';
+  setTimeout(()=>{
+    const p=drawC(), d=drawC(); G.games++;
+    cp.className='p-card front flip';
+    cp.textContent=cStr(p);
+    cp.style.color=(p.s==='♥'||p.s==='♦')?'#e05060':'var(--text)';
+    setTimeout(()=>{
+      cd.className='p-card front flip';
+      cd.textContent=cStr(d);
+      cd.style.color=(d.s==='♥'||d.s==='♦')?'#e05060':'var(--text)';
+      const win=G.luck?p.v>=d.v:p.v>d.v; G.luck=false;
+      if(win){
+        G.gold+=16; res.className='result-box win';
+        res.textContent=`🏆 ${cStr(p)} против ${cStr(d)} — победа! +🪙16`;
+        toast('+🪙16 победа!','win');
+        setEvent(`Карты: ${cStr(p)} vs ${cStr(d)}. Победа, +🪙16!`);
+      } else if(p.v===d.v){
+        G.gold+=8; res.className='result-box draw';
+        res.textContent=`⚖️ Ничья! ${cStr(p)}=${cStr(d)}. Ставка возвращена.`;
+        toast('Ничья','info');
+        setEvent('Ничья в картах. Ставка возвращена.');
+      } else {
+        res.className='result-box lose';
+        res.textContent=`💀 ${cStr(p)} против ${cStr(d)} — Борек выиграл.`;
+        toast('-🪙8 проигрыш','err');
+        setEvent(`Карты: ${cStr(p)} vs ${cStr(d)}. Проигрыш.`);
+      }
+      res.style.display='block'; btn.disabled=false; ui();
+    },400);
+  },300);
+}
+
+// ══ ИНВЕНТАРЬ ══
+function renderInv(){
+  const g=document.getElementById('inv-grid');
+  if(!G.items.length){
+    g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px 0;color:var(--text3);font-style:italic;font-size:14px">Инвентарь пуст.<br>Зайди в таверну и купи что-нибудь!</div>';
+    return;
+  }
+  g.innerHTML='';
+  G.items.forEach(item=>{
+    const d=document.createElement('div');
+    d.className=`inv-item ${item.r}`;
+    d.innerHTML=`
+      <span class="ii-icon">${item.ic}</span>
+      <div class="ii-name">${item.n}</div>
+      <div class="ii-desc">${item.d}</div>
+      ${item.qty>1?`<span class="inv-qty">x${item.qty}</span>`:''}
+    `;
+    d.onclick=()=>useItem(item);
+    g.appendChild(d);
+  });
+}
+function useItem(item){
+  if(item.id==='potion_s'){G.hp=Math.min(G.maxHp,G.hp+30);toast('🧪 +30 HP','win');}
+  else if(item.id==='potion_l'){G.hp=Math.min(G.maxHp,G.hp+60);toast('⚗️ +60 HP','win');}
+  else if(item.id==='antidote'){toast('💚 Яд нейтрализован','win');}
+  else if(item.id==='luck_p'){G.luck=true;toast('🍀 Удача активирована!','info');}
+  else {toast(`${item.ic} Использовано!`,'info');}
+  item.qty--;
+  if(item.qty<=0) G.items=G.items.filter(i=>i!==item);
+  setEvent(`Ты использовал ${item.ic} ${item.n}.`);
+  ui(); renderInv();
+}
+
+// ══ КЛАСС ══
+function chooseClass(i,ic,nm){
+  G.icon=ic; G.cls=nm;
+  document.querySelectorAll('.class-row').forEach((r,j)=>r.classList.toggle('sel',j===i));
+  toast(`⚔️ Путь выбран: ${nm}`,'info');
+  setEvent(`Ты встал на путь: ${ic} ${nm}.`);
+  ui();
+}
+
+// ══ СОБЫТИЕ ══
+function setEvent(txt){
+  const e=document.getElementById('last-event');
+  if(e) e.textContent=txt;
+}
+
+ui();
+</script>
+</body>
+</html>
